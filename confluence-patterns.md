@@ -1,7 +1,26 @@
 # Confluence patterns
 
-Three patterns used in the AC1 space. Match the HTML body exactly to the chosen pattern.
-Cloud ID: `4fdd78ef-1f86-405c-ab28-40469e369529` | Space: `AC1`
+Cloud ID (all spaces): `4fdd78ef-1f86-405c-ab28-40469e369529`
+
+## Space lookup table
+
+Use `chosen_space` from Phase 0 to resolve the correct `spaceId` and default parent page IDs.
+
+| Space option | Space key | spaceId | Default EXP parentId | Default CXR / PLAN parentId |
+|---|---|---|---|---|
+| AC1 — AI Chat / Spoke | `AC1` | `11363319977` | `11423711674` (Experiments) | `11380195572` (Research & Experimentation Workspace) |
+| RES — Design Research | `RES` | search for space | ask user for parent page | ask user for parent page |
+| EDR — Enterprise Design Research | `EDR` | search for space | ask user for parent page | ask user for parent page |
+| SD1 — Service Design / CDL | `SD1` | `11813454440` | ask user for parent page | `11814404650` (CDL experiments folder) |
+| Custom | user-provided | use `getConfluenceSpaces` to look up | ask user for parent page | ask user for parent page |
+
+**If the spaceId or parentId is unknown:** call `getConfluenceSpaces` to list accessible spaces and find the correct `spaceId`. Then ask the user: *"Which page in [space] should this sit under? Paste the page URL or title."* — use `searchConfluenceUsingCql` with `space = "[key]" AND title ~ "[search term]"` to resolve the page ID from their answer.
+
+**If the user provides a page URL**, extract the page ID from the URL path (the numeric segment, e.g. `/pages/11380195572/`).
+
+---
+
+Three patterns. Match the HTML body exactly to the chosen pattern.
 
 ---
 

@@ -31,18 +31,36 @@ If ambiguous, say which two patterns you are choosing between and why.
 
 ### Step 2: ask the user
 
-Use the AskQuestion tool with these options:
+Use the AskQuestion tool with **two questions in a single call**:
 
 ```
-Prompt: "Which Confluence pattern should I use for this study?"
-Options:
-  A — EXP (time-boxed experiment with metrics, guardrails, and results section)
-  B — CXR (multi-method research/discovery programme with hypotheses)
-  C — PLAN (moderated sessions / concept validation with discussion guide)
-  D — Pick for me based on what I've described
+Question 1 — Pattern:
+  Prompt: "Which Confluence pattern should I use for this study?"
+  Options:
+    A — EXP (time-boxed experiment with metrics, guardrails, and results section)
+    B — CXR (multi-method research/discovery programme with hypotheses)
+    C — PLAN (moderated sessions / concept validation with discussion guide)
+    D — Pick for me based on what I've described
+
+Question 2 — Space:
+  Prompt: "Which Confluence space should the page be created in?"
+  Options:
+    A — AC1 (AI Chat / Spoke team)
+    B — RES (Design Research)
+    C — EDR (Enterprise Design Research)
+    D — SD1 (Service Design / Creative Disruption Lab)
+    E — A different space (I'll tell you)
 ```
 
-If the user picks D, use your auto-detect result and explain the choice briefly.
+If the user picks D on pattern, use your auto-detect result and explain the choice briefly.
+If the user picks E on space, ask them to provide the space key before proceeding.
+
+Store both answers as **session context** — `chosen_pattern` and `chosen_space` — and reference them in every subsequent phase.
+
+### Step 2b: resolve space details
+
+Once the space is confirmed, determine the correct `spaceId` and default `parentId` for that space.
+Read [confluence-patterns.md](confluence-patterns.md) for the space lookup table.
 
 ### Step 3: gap check
 
@@ -82,10 +100,8 @@ Read [confluence-patterns.md](confluence-patterns.md) for the exact heading stru
 
 Use `createConfluencePage` with:
 - `cloudId`: `4fdd78ef-1f86-405c-ab28-40469e369529`
-- `spaceKey`: `AC1`
-- `parentId`:
-  - EXP → `11423711674` (Experiments parent)
-  - CXR or PLAN → `11380195572` (Research & Experimentation Workspace)
+- `spaceId`: resolved from `chosen_space` — see space lookup table in confluence-patterns.md
+- `parentId`: resolved from `chosen_space` + `chosen_pattern` — see space lookup table in confluence-patterns.md
 - `title`: follow the naming convention from confluence-patterns.md
 - `contentFormat`: `html`
 - `body`: full page HTML matching the chosen pattern

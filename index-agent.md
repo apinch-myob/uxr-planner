@@ -7,10 +7,23 @@ Updates the running research index so the team can see what has been run and wha
 
 ## Target page
 
-**Page:** Research & Experimentation Workspace
-**URL:** https://myobconfluence.atlassian.net/wiki/spaces/AC1/pages/11380195572/Research+Experimentation+Workspace
-**Page ID:** `11380195572`
-**Cloud ID:** `4fdd78ef-1f86-405c-ab28-40469e369529`
+The index page depends on `chosen_space` from Phase 0.
+
+| Space | Default index page | Page ID |
+|---|---|---|
+| AC1 | Research & Experimentation Workspace | `11380195572` |
+| SD1 | CDL experiments folder | `11814404650` |
+| RES / EDR / custom | No default — ask the user | — |
+
+**If the space is AC1:** use page ID `11380195572` and proceed directly to Step 1.
+
+**If the space is SD1:** use the CDL experiments folder `11814404650`. Note: this is a folder, not a page with a table. Instead of appending a table row, create a brief **bullet summary** as a comment on the folder — or skip the table update and just confirm the page was created as a child of that folder.
+
+**If the space is RES, EDR, or custom:** ask the user before running:
+*"Is there a research index or tracker page in [space] you'd like me to update? Paste the URL or say 'skip'."*
+If they say skip, omit Phase 3 entirely and note it in the completion message.
+
+**Cloud ID (all spaces):** `4fdd78ef-1f86-405c-ab28-40469e369529`
 
 ---
 
