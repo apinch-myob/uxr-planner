@@ -4,15 +4,14 @@ Cloud ID (all spaces): `4fdd78ef-1f86-405c-ab28-40469e369529`
 
 ## Space lookup table
 
-Use `chosen_space` from Phase 0 to resolve the correct `spaceId` and default parent page IDs.
+Use `chosen_space` from Phase 0 to resolve the correct `spaceId` and default parent page IDs. Only AC1 has known IDs; resolve any other space by lookup.
 
-| Space option | Space key | spaceId | Default EXP parentId | Default CXR / PLAN parentId |
+| Space | Space key | spaceId | Default EXP parentId | Default CXR parentId |
 |---|---|---|---|---|
-| AC1 — AI Chat / Spoke | `AC1` | `11363319977` | `11423711674` (Experiments) | `11380195572` (Research & Experimentation Workspace) |
-| RES — Design Research | `RES` | search for space | ask user for parent page | ask user for parent page |
-| EDR — Enterprise Design Research | `EDR` | search for space | ask user for parent page | ask user for parent page |
-| SD1 — Service Design / CDL | `SD1` | `11813454440` | ask user for parent page | `11814404650` (CDL experiments folder) |
-| Custom | user-provided | use `getConfluenceSpaces` to look up | ask user for parent page | ask user for parent page |
+| AC1 (AI Chat / Spoke team) | `AC1` | `11363319977` | `11423711674` (Experiments) | `11380195572` (Research & Experimentation Workspace) |
+| Any other space | user-provided | use `getConfluenceSpaces` to look up | ask user for parent page | ask user for parent page |
+
+Question 2 in SKILL.md has no fixed options: the user gives a space key or a link, ideally for a "Research & Experimentation Workspace" within their Confluence project or team. A PLAN page's parent is always its CXR page, never the workspace root.
 
 **If the spaceId or parentId is unknown:** call `getConfluenceSpaces` to list accessible spaces and find the correct `spaceId`. Then ask the user: *"Which page in [space] should this sit under? Paste the page URL or title."* — use `searchConfluenceUsingCql` with `space = "[key]" AND title ~ "[search term]"` to resolve the page ID from their answer.
 
@@ -26,14 +25,16 @@ Step 2c in SKILL.md finds the next free number. This section says how an ID is b
 
 **ID = prefix + separator + suffix + number.** Example: `CXR_MCP02`.
 
+**PLAN is a page type, not a prefix.** A PLAN page is a moderated or concept validation method page that sits under a CXR. It uses its parent CXR's ID plus the next sub-number (for example `CXR_MCP02:1`) and has no ID of its own.
+
 | Part | Meaning | Example |
 |---|---|---|
-| Prefix | The kind of work. `CXR`: research or discovery programme (including a single-method, hypothesis-led study). `EXP`: experiment (diary study, ship-and-learn). `PLAN`: moderated or concept validation plan with a discussion guide. `SIG`: the space for ongoing signal-gathering and synthesis work that sits alongside CXR and EXP. It covers log analysis, secondary research, telemetry reads, cross-study insight pulls and scoping reviews. It is used to identify patterns, sharpen hypotheses and inform future CXR and EXP streams (for example `SIG_GEN01` scoping review, `SIG_MCP01` insights). | `CXR` |
+| Prefix | The kind of work. `CXR`: research or discovery programme (including a single, hypothesis-led study). `EXP`: experiment (diary study, ship-and-learn). `SIG`: the space for ongoing signal-gathering and synthesis work that sits alongside CXR and EXP. It covers log analysis, secondary research, telemetry reads, cross-study insight pulls and scoping reviews. It is used to identify patterns, sharpen hypotheses and inform future CXR and EXP streams (for example `SIG_GEN01` scoping review, `SIG_MCP01` insights). | `CXR` |
 | Separator | Copy the style already used for that prefix on live pages: `_` for CXR and SIG (`CXR_MCP02`, `SIG_GEN01`), `-` for EXP (`EXP-MCP01`). | `_` |
 | Suffix | A short topic code, the same across prefixes. | `MCP` |
 | Number | Always two digits with a leading zero (`03`, not `3`), even if someone types it without one. One running sequence per suffix across all prefixes, so searching the suffix lists the work in order. Duplicates that already exist (`SIG_MCP01` and `EXP-MCP01` both use 01) are left alone and count as used. | `02` |
 
-**Sub-number `:n` (multi-method studies only).** When one study has several methods (research tasks), each method page takes a colon and a sub-number after the ID. The study's plan or parent page has no sub-number. Sub-numbers are plain numbers with no leading zero (`:4`, not `:04`).
+**Sub-number `:n` (multi-method studies only).** When one study has several methods (research tasks), each method page, including every PLAN page, takes a colon and a sub-number after the ID. The study's master plan or parent page has no sub-number. Sub-numbers are plain numbers with no leading zero (`:4`, not `:04`).
 
 | Page | Title | Reads as |
 |---|---|---|
@@ -43,7 +44,7 @@ Step 2c in SKILL.md finds the next free number. This section says how an ID is b
 | Method page 2 | `CXR_GEN01:2 Survey 2` | study 01, method 2 |
 | Any ID with a sub-number | `CXR_MCP03:4` | suffix MCP, study 03, method 4 |
 
-A single-method study has no sub-number.
+A single study has no sub-number.
 
 **Adding a research task to an existing multi-method study:** keep that study's ID and take the highest existing sub-number plus one (`CXR_GEN01:3`, then `:4`, `:5` and so on). Do not take a new study number. Never give a different method an existing sub-number, and never renumber.
 
@@ -152,10 +153,10 @@ Bulleted list. Use placeholder text `[Link — TBC]` for anything not yet availa
 
 ---
 
-## Pattern B — CXR (research / discovery programme)
+## Pattern B — CXR (research / discovery programme, or a single study)
 
 **Title convention:** `CXR_[SUFFIX][NN]: [Descriptive title]` (see ID and title conventions)
-Multi-method: plan page `CXR_[SUFFIX][NN] Plan: [title]`, method pages `CXR_[SUFFIX][NN]:[n] [Method]`
+Multi-method: master plan page `CXR_[SUFFIX][NN] Plan: [title]`, plus an individual page for every method `CXR_[SUFFIX][NN]:[n] [Method]` (a PLAN page is one of these method pages)
 Example: `CXR_MCP02: MCP user interviews (medium and high frequency)`
 
 **Parent page ID:** `11380195572` (Research & Experimentation Workspace)
@@ -226,16 +227,20 @@ Table: `Step | Owner` — or Open Questions as a bulleted list for large program
 
 `<h2>Related Pages</h2>`
 
-Bulleted links to: parent CXR (if any), Research & Experimentation Workspace, prior CXR pages, PRD, agentic planning pages if relevant.
+Bulleted links to: child PLAN and method pages, parent CXR (if any), Research & Experimentation Workspace, prior CXR pages, PRD, agentic planning pages if relevant.
 
 ---
 
-## Pattern C — PLAN (moderated / concept validation with discussion guide)
+## Pattern C — PLAN (moderated / concept validation method page under a CXR)
 
-**Title convention:** `[Product area] [study type] — [descriptor]`
-Example: `AI Chat agentic workflows – Discovery plan`
+A PLAN page is a method page. It always sits under a CXR page and is only used in a multi-method programme. A single study stays one CXR page with any discussion guide as a section inside it.
 
-**Parent page ID:** `11380195572` (Research & Experimentation Workspace)
+**Title convention:** `CXR_[SUFFIX][NN]:[n] [Descriptive title]` (the parent CXR's ID plus the next sub-number; see ID and title conventions)
+Example: `CXR_MCP02:1 Moderated sessions: AI Chat agentic workflows`
+
+**Parent page ID:** the parent CXR page. If no CXR exists yet, create it first.
+
+Background and programme-level hypotheses live on the parent CXR, so section 1 below links to them rather than repeating them.
 
 **Page structure (numbered top-level sections):**
 

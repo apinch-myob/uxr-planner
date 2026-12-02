@@ -34,10 +34,12 @@ Check:
 - Is the rationale grounded in something observed — prior study, quote, log pattern — not just opinion?
 - Does the outcome link to at least one primary success metric?
 
-For **CXR / PLAN** pattern: each hypothesis (H1, H2, H3) must:
+For **CXR** pattern: each hypothesis (H1, H2, H3) must:
 - Be framed to test, not to confirm ("We believe X will Y" not "X will Y")
-- Reference prior art (e.g. "Prior: CXR001 finding…")
+- Reference prior art (e.g. "Prior: CXR_MCP02 finding…")
 - Map to at least one research method in the methods table
+
+For **PLAN** pattern (a method page under a CXR): each workflow hypothesis uses the PLAN hypothesis template and must map to a hypothesis (H1, H2, H3) on the parent CXR.
 
 ---
 
@@ -84,9 +86,9 @@ If any metric lacks a source, flag it. Do not invent a data source.
 
 ## MYOB-specific context
 
-**Product:** MYOB Business (Lite and Pro) and related MYOB products, including the AI Chat assistant (embedded side drawer).
+**Product:** MYOB Business (Lite and Pro), AI Chat assistant (embedded side drawer).
 **Primary user population:** SME owners in AU/NZ. Accounting professionals are a distinct secondary cohort.
 **Research home space:** `AC1` in Confluence (`myobconfluence.atlassian.net`).
-**Research index:** Research & Experimentation Workspace — `pageId 11380195572`.
-**Prior studies to cross-reference if relevant:** CXR001–CXR005, EXP01A/01B, agentic workflows discovery plan.
+**Research index:** Research & Experimentation Workspace — `pageId 11380195572`. Maintained by an automatic routine, not by this skill.
+**Prior studies to cross-reference if relevant:** find current work by searching the suffix family (SKILL.md, Step 2c). Older studies keep their legacy IDs because they predate the suffix convention: CXR001 to CXR005, EXP01A/01B, and the agentic workflows discovery plan.
 **Key prior finding:** customers show stated-preference positivity in moderated settings but revealed preference diverges; diary study + passive log analysis has been the more reliable signal (EXP01A).
