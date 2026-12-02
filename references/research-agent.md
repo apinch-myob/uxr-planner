@@ -84,7 +84,7 @@ If any metric lacks a source, flag it. Do not invent a data source.
 
 ## MYOB-specific context
 
-**Product:** MYOB Business (Lite and Pro), AI Chat assistant (embedded side drawer).
+**Product:** MYOB Business (Lite and Pro) and related MYOB products, including the AI Chat assistant (embedded side drawer).
 **Primary user population:** SME owners in AU/NZ. Accounting professionals are a distinct secondary cohort.
 **Research home space:** `AC1` in Confluence (`myobconfluence.atlassian.net`).
 **Research index:** Research & Experimentation Workspace — `pageId 11380195572`.

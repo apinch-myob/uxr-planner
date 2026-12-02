@@ -1,8 +1,8 @@
 # uxr-planner
 
-A **Cursor Agent Skill** that chains multiple reasoning phases to plan UX research, publish structured pages to **Atlassian Confluence**, update the team **research index**, and (for experiments) create a **MYOB-branded Miro** summary slide.
+An **Agent Skill** (Claude and Cursor) that chains multiple reasoning phases to plan UX research, publish structured pages to **Atlassian Confluence**, and (for experiments) create a **MYOB-branded Miro** summary slide.
 
-Use this skill when you want a repeatable workflow from a rough brief → rigorous planning artefact → living documentation in Confluence.
+Use this skill when you want a repeatable workflow from a rough brief to a rigorous planning artefact and living documentation in Confluence.
 
 ---
 
@@ -10,13 +10,14 @@ Use this skill when you want a repeatable workflow from a rough brief → rigoro
 
 The orchestrator ([`SKILL.md`](SKILL.md)) coordinates:
 
-1. **Pattern classification** — Decides whether your brief fits an experiment (EXP), a multi-method discovery programme (CXR), or a moderated validation plan (PLAN), and gathers only the gaps that matter for that pattern.
-2. **Research rigour** — Applies methodology checks (hypothesis form, method fit, recruitment risks, measurable metrics) via [`research-agent.md`](research-agent.md) before any writing.
-3. **Confluence publishing** — Builds HTML that matches AC1-space conventions from [`confluence-patterns.md`](confluence-patterns.md) and creates the page via the Confluence MCP.
-4. **Index maintenance** — Appends a row to the Research & Experimentation Workspace index using [`index-agent.md`](index-agent.md).
-5. **Miro experiment slide (EXP only)** — Creates a branded experiment summary document on a Miro board using [`miro-agent.md`](miro-agent.md).
+1. **Pattern classification:** Decides whether your brief fits an experiment (EXP), a research programme or single study (CXR), a moderated method page under a CXR (PLAN), or signal-gathering and synthesis work (SIG). It reads any linked Confluence pages, resolves a collision-free ID and title, and gathers only the gaps that matter for that pattern.
+2. **Research rigour:** Applies methodology checks (hypothesis form, method fit, recruitment risks and recruitment maths, measurable metrics) via [`references/research-agent.md`](references/research-agent.md) before any writing.
+3. **Confluence publishing:** Builds HTML that matches the conventions in [`references/confluence-patterns.md`](references/confluence-patterns.md) and creates the page via the Confluence connector.
+4. **Miro experiment slide (EXP only):** Creates a branded experiment summary document on a Miro board using [`references/miro-agent.md`](references/miro-agent.md).
 
-Confluence is the primary deliverable; Miro is a parallel, optional team-facing artifact. If Miro fails, Confluence + index updates should still succeed.
+Confluence is the primary deliverable; Miro is an optional team-facing artefact. If Miro fails, the Confluence page still stands.
+
+The skill does **not** edit the research index. An automatic routine maintains it.
 
 ---
 
@@ -26,49 +27,46 @@ Run phases **in order**. Do not skip Phase 0 or Phase 1 before publishing.
 
 | Phase | Name | Role |
 |-------|------|------|
-| **0** | Pattern recognition | Auto-detect EXP / CXR / PLAN from the brief; confirm with the user; run a pattern-specific gap check. |
-| **1** | Research agent | Validates framing, methods, metrics, and risks using [`research-agent.md`](research-agent.md). Produces an internal planning brief used as source of truth for drafting. |
+| **0** | Pattern recognition | Read linked context; auto-detect EXP / CXR / PLAN / SIG from the brief; confirm pattern, space and scope with the user; resolve the ID and title; run a pattern-specific gap check. |
+| **1** | Research agent | Validates framing, methods, metrics, risks and recruitment maths using [`references/research-agent.md`](references/research-agent.md). Produces an internal planning brief used as source of truth for drafting. |
 | **2** | Confluence publisher | Emits pattern-accurate HTML and calls `createConfluencePage` (see Configuration). |
-| **3** | Index updater | Reads the workspace index page, appends a new `<tr>`, and calls `updateConfluencePage` per [`index-agent.md`](index-agent.md). |
-| **4** | Miro slide agent | **EXP pattern only.** Creates a structured MYOB-branded Miro document via MCP (`doc_create`). Skipped for CXR and PLAN. |
+| **3** | Index (not run by this skill) | Left to the automatic index routine. The skill reports this in its completion message. |
+| **4** | Miro slide agent | **EXP pattern only.** Creates a structured MYOB-branded Miro document via MCP (`doc_create`). Skipped for CXR, PLAN and SIG. |
 
 **Sequencing rules** (from the orchestrator):
 
-- Finish Phase 0 → then Phase 1 → then Phase 2.
-- After Phase 2 succeeds, run **Phase 3 and Phase 4 in parallel** (they are independent).
-- If page creation fails, do **not** run Phase 3 or Phase 4.
-- If Phase 4 fails, report it but do not block—the Confluence page remains the source of truth.
+- Finish Phase 0, then Phase 1, then Phase 2.
+- Run Phase 4 after Phase 2 completes.
+- If page creation fails, do **not** run Phase 4.
+- If Phase 4 fails, report it but do not block. The Confluence page remains the source of truth.
 
 ---
 
-## Confluence patterns: EXP, CXR, PLAN
+## Confluence patterns: EXP, CXR, PLAN, SIG
 
-All HTML structures live in [`confluence-patterns.md`](confluence-patterns.md). Pick the pattern that matches the decision style of the work—not just the label someone used in chat.
+All HTML structures and the ID and title conventions live in [`references/confluence-patterns.md`](references/confluence-patterns.md). Pick the pattern that matches the decision style of the work, not just the label someone used in chat.
 
 | Pattern | When to use | Parent page (default in this skill) |
 |---------|-------------|-------------------------------------|
 | **EXP** | Time-boxed experiment or diary study; ship-and-learn; guardrails; primary metrics with targets; often feature-flag or engineering coupling; results section stubbed for post-study fill-in. | Experiments parent |
-| **CXR** | Multi-method discovery or prototype evaluation programme; hypotheses **H1 / H2 / H3** with prior-art pointers; methods table (or multi-study sections); outcomes framed as decisions the programme must answer. | Research & Experimentation Workspace |
-| **PLAN** | Moderated validation (e.g. workflow / agentic concepts); embedded discussion guide; numbered sections (Background → Goal → Objectives → Workflows & hypotheses → Approach → Interview guide); scoring table for desirability / value / usability / trust. | Research & Experimentation Workspace |
+| **CXR** | The programme or hypothesis page: hypotheses **H1 / H2 / H3** with prior-art pointers, methods table, outcomes framed as decisions the programme must answer. Also used on its own for a single study. Always the parent of any PLAN page. | Research & Experimentation Workspace |
+| **PLAN** | A moderated or concept-validation method page under a CXR, with the discussion guide embedded. Takes its parent CXR's ID plus the next sub-number. | The parent CXR page |
+| **SIG** | Signal-gathering and synthesis: log analysis, secondary research, telemetry reads, cross-study insight pulls, scoping reviews. Layouts are not defined yet, so the skill asks for one before publishing. | Ask the user |
 
-**Title conventions** (summarised):
-
-- **EXP:** `EXPxxx [Short descriptor] — [Study type]`
-- **CXR:** `CXRxxx: [Descriptive title] — [Study type]`
-- **PLAN:** `[Product area] [study type] — [descriptor]`
+Titles follow the ID rules in `references/confluence-patterns.md` (prefix, separator, suffix, two-digit number, optional `:n` sub-number for multi-method studies).
 
 ---
 
 ## Installation
 
-Copy this folder into your Cursor skills directory:
+Copy this folder into your skills directory. For Cursor:
 
 ```bash
 mkdir -p ~/.cursor/skills
 cp -R /path/to/uxr-planner ~/.cursor/skills/uxr-planner
 ```
 
-Ensure Cursor **Agent Skills** are enabled and the skill is discoverable (restart Cursor if needed).
+Ensure Agent Skills are enabled and the skill is discoverable (restart the app if needed).
 
 ---
 
@@ -76,13 +74,15 @@ Ensure Cursor **Agent Skills** are enabled and the skill is discoverable (restar
 
 | Requirement | Why |
 |-------------|-----|
-| **Atlassian Confluence MCP** (with tools such as `createConfluencePage`, `getConfluencePage`, `updateConfluencePage`) | Phase 2 and Phase 3 publish and patch pages programmatically. |
-| **Miro MCP** (e.g. `doc_create`, optional `context_explore`, `board_list_items`) | Phase 4 experiment slides only. |
-| **Cursor agent skills** | Loads [`SKILL.md`](SKILL.md) metadata and file-relative instructions. |
+| **Atlassian Confluence connector** (with tools such as `createConfluencePage`, `getConfluencePage`, `searchConfluenceUsingCql`) | Phase 0 collision checks and Phase 2 publishing. |
+| **Miro connector** (e.g. `doc_create`, optional `context_explore`, `board_list_items`) | Phase 4 experiment slides only. |
+| **Agent skills enabled** | Loads [`SKILL.md`](SKILL.md) metadata and file-relative instructions. |
+
+The skill is written to reach connectors through Runlayer (`search_tools`, then `execute_tool`).
 
 Optional but helpful:
 
-- MYOB brand alignment for Miro output is documented inside [`miro-agent.md`](miro-agent.md) (purple palette, typography guidance).
+- MYOB brand alignment for Miro output is documented inside [`references/miro-agent.md`](references/miro-agent.md) (purple palette, typography guidance).
 
 ---
 
@@ -90,13 +90,12 @@ Optional but helpful:
 
 The skill activates when your ask matches research planning intent. Example prompts:
 
-- “Plan a two-week diary study for AI Chat with success metrics and guardrails—write it up as an **EXP**.”
-- “Kick off **CXR** for semantic help layer discovery with H1–H3 and a methods table.”
-- “Create a moderated **PLAN** for agentic workflow validation with objectives and interview guide sections.”
-- “Write up a **CXR** page in Confluence from this brief: …”
-- “Create the research page and update the **Research & Experimentation Workspace** index.”
+- "Plan a two-week diary study for AI Chat with success metrics and guardrails, and write it up as an **EXP**."
+- "Kick off **CXR** for semantic help layer discovery with H1 to H3 and a methods table."
+- "Create a moderated **PLAN** under CXR_MCP02 for agentic workflow validation with objectives and interview guide sections."
+- "Write up a **CXR** page in Confluence from this brief: ..."
 
-The agent should still run **Phase 0** to confirm pattern choice when ambiguous.
+The agent still runs **Phase 0** to confirm pattern, space and scope before drafting.
 
 ---
 
@@ -104,35 +103,33 @@ The agent should still run **Phase 0** to confirm pattern choice when ambiguous.
 
 | File | Purpose |
 |------|---------|
-| [`SKILL.md`](SKILL.md) | Orchestrator: phases 0–4, sequencing, MCP entry points. |
-| [`research-agent.md`](research-agent.md) | Methodology engine for Phase 1 (hypothesis, methods, recruitment, metrics, risks). |
-| [`confluence-patterns.md`](confluence-patterns.md) | Exact EXP / CXR / PLAN HTML structures and Confluence macro snippets. |
-| [`index-agent.md`](index-agent.md) | Index table schema, row template, versioning rules for `updateConfluencePage`. |
-| [`miro-agent.md`](miro-agent.md) | EXP-only Miro document template and MCP call sequence. |
+| [`SKILL.md`](SKILL.md) | Orchestrator: phases 0 to 4, sequencing, ID resolution, completion message. |
+| [`references/research-agent.md`](references/research-agent.md) | Methodology engine for Phase 1 (hypothesis, methods, recruitment, metrics, risks). |
+| [`references/confluence-patterns.md`](references/confluence-patterns.md) | Space lookup, ID and title conventions, and the EXP / CXR / PLAN / SIG page structures with Confluence macro snippets. |
+| [`references/miro-agent.md`](references/miro-agent.md) | EXP-only Miro document template and MCP call sequence. |
 | `README.md` | This overview and installation notes. |
 
 ---
 
 ## Configuration (replace for your organisation)
 
-The Markdown sources contain **MYOB-internal defaults** for the AC1 Confluence space so the skill works out-of-the-box for that environment. **If you fork this skill**, replace these with your Cloud ID, space key, and parent page IDs.
+The Markdown sources contain **MYOB-internal defaults** so the skill works out-of-the-box for that environment. **If you fork this skill**, replace these with your Cloud ID, space keys, and parent page IDs.
 
 | Setting | Value in this repo | Used in |
 |---------|-------------------|---------|
-| **Cloud ID** | `4fdd78ef-1f86-405c-ab28-40469e369529` | `SKILL.md`, `confluence-patterns.md`, `index-agent.md` |
-| **Space key** | `AC1` | Same files |
-| **Parent page — Experiments (EXP)** | `11423711674` | EXP pages |
-| **Parent page — Research & Experimentation Workspace (CXR / PLAN)** | `11380195572` | CXR and PLAN pages; index target |
-| **Index page ID** | `11380195572` | [`index-agent.md`](index-agent.md) |
+| **Cloud ID** | `4fdd78ef-1f86-405c-ab28-40469e369529` | `SKILL.md`, `references/confluence-patterns.md` |
+| **Space keys** | `AC1`, `SD1` (plus RES and EDR, which need a lookup) | `references/confluence-patterns.md` |
+| **Parent page: Experiments (EXP), AC1** | `11423711674` | EXP pages |
+| **Parent page: Research & Experimentation Workspace (CXR), AC1** | `11380195572` | CXR pages |
 
 To adapt the skill:
 
-1. Search-and-replace the cloud ID and space key across the Markdown files (or centralise in one config file if you refactor).
+1. Search-and-replace the cloud ID and space keys across the Markdown files (or centralise in one config file if you refactor).
 2. Update parent IDs to match your folder hierarchy.
-3. Update any hardcoded Confluence URLs (e.g. in [`index-agent.md`](index-agent.md), [`miro-agent.md`](miro-agent.md)) to your tenant hostname.
+3. Update any hardcoded Confluence URLs (e.g. in [`references/miro-agent.md`](references/miro-agent.md)) to your tenant hostname.
 
 ---
 
 ## Attribution
 
-[`research-agent.md`](research-agent.md) is adapted from community methodology content (see file header for original source reference).
+[`references/research-agent.md`](references/research-agent.md) is adapted from community methodology content (see file header for original source reference).

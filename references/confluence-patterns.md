@@ -20,14 +20,45 @@ Use `chosen_space` from Phase 0 to resolve the correct `spaceId` and default par
 
 ---
 
-Three patterns. Match the HTML body exactly to the chosen pattern.
+## ID and title conventions
+
+Step 2c in SKILL.md finds the next free number. This section says how an ID is built and how it appears in a title.
+
+**ID = prefix + separator + suffix + number.** Example: `CXR_MCP02`.
+
+| Part | Meaning | Example |
+|---|---|---|
+| Prefix | The kind of work. `CXR`: research or discovery programme (including a single-method, hypothesis-led study). `EXP`: experiment (diary study, ship-and-learn). `PLAN`: moderated or concept validation plan with a discussion guide. `SIG`: the space for ongoing signal-gathering and synthesis work that sits alongside CXR and EXP. It covers log analysis, secondary research, telemetry reads, cross-study insight pulls and scoping reviews. It is used to identify patterns, sharpen hypotheses and inform future CXR and EXP streams (for example `SIG_GEN01` scoping review, `SIG_MCP01` insights). | `CXR` |
+| Separator | Copy the style already used for that prefix on live pages: `_` for CXR and SIG (`CXR_MCP02`, `SIG_GEN01`), `-` for EXP (`EXP-MCP01`). | `_` |
+| Suffix | A short topic code, the same across prefixes. | `MCP` |
+| Number | Always two digits with a leading zero (`03`, not `3`), even if someone types it without one. One running sequence per suffix across all prefixes, so searching the suffix lists the work in order. Duplicates that already exist (`SIG_MCP01` and `EXP-MCP01` both use 01) are left alone and count as used. | `02` |
+
+**Sub-number `:n` (multi-method studies only).** When one study has several methods (research tasks), each method page takes a colon and a sub-number after the ID. The study's plan or parent page has no sub-number. Sub-numbers are plain numbers with no leading zero (`:4`, not `:04`).
+
+| Page | Title | Reads as |
+|---|---|---|
+| Plan or parent page | `CXR_GEN01 Plan: [title]` | the study |
+| Method page 1 | `CXR_GEN01:1 Survey 1` | study 01, method 1 |
+| Findings page for method 1 | `CXR_GEN01:1 Survey 1: Findings` | study 01, method 1 (same sub-number as its method) |
+| Method page 2 | `CXR_GEN01:2 Survey 2` | study 01, method 2 |
+| Any ID with a sub-number | `CXR_MCP03:4` | suffix MCP, study 03, method 4 |
+
+A single-method study has no sub-number.
+
+**Adding a research task to an existing multi-method study:** keep that study's ID and take the highest existing sub-number plus one (`CXR_GEN01:3`, then `:4`, `:5` and so on). Do not take a new study number. Never give a different method an existing sub-number, and never renumber.
+
+**Findings pages:** a findings (results) page reuses the sub-number of the method it reports on, so the two can be tracked together (`CXR_GEN01:1 Survey 1` and `CXR_GEN01:1 Survey 1: Findings`). It never takes a new sub-number.
+
+---
+
+Four patterns. Match the HTML body exactly to the chosen pattern.
 
 ---
 
 ## Pattern A — EXP (experiment / diary / ship-and-learn)
 
-**Title convention:** `EXPxxx [Short descriptor] — [Study type]`
-Example: `EXP01A Chat Ledger - Experiment`
+**Title convention:** `EXP-[SUFFIX][NN]: [Descriptive title]` (see ID and title conventions)
+Example: `EXP-MCP01: MCP First Users Diary study`
 
 **Parent page ID:** `11423711674`
 
@@ -123,8 +154,9 @@ Bulleted list. Use placeholder text `[Link — TBC]` for anything not yet availa
 
 ## Pattern B — CXR (research / discovery programme)
 
-**Title convention:** `CXRxxx: [Descriptive title] — [Study type]`
-Example: `CXR005: Semantic Help Layer — Prototype Research`
+**Title convention:** `CXR_[SUFFIX][NN]: [Descriptive title]` (see ID and title conventions)
+Multi-method: plan page `CXR_[SUFFIX][NN] Plan: [title]`, method pages `CXR_[SUFFIX][NN]:[n] [Method]`
+Example: `CXR_MCP02: MCP user interviews (medium and high frequency)`
 
 **Parent page ID:** `11380195572` (Research & Experimentation Workspace)
 
@@ -237,6 +269,27 @@ For each session, capture ratings (1–5) for: Desirability, Value, Ease, Comfor
 - **6.1 Intro (5–8 mins):** purpose statement script, consent, context questions
 - **6.2 Workflow loops (~30 mins):** for each workflow — scenario intro (1–2 min), task in prototype (4–5 min), quick ratings (1–2 min)
 - **6.3 Wrap-up (5 mins):** cross-workflow ranking, blockers, open "what else" question
+
+---
+
+## Pattern D — SIG (signal-gathering and synthesis)
+
+**Title convention:** `SIG_[SUFFIX][NN]: [Descriptive title]` (see ID and title conventions). Sub-numbers follow the same rules as other prefixes.
+Example: `SIG_GEN01: Scoping review Project Genesis: Employing Businesses`
+
+**Parent page ID:** ask the user for the parent page.
+
+**Step 1: determine the type.** A SIG page is one of five types, and the type decides the page layout:
+
+- secondary research
+- telemetry read
+- log analysis (a specific type of telemetry, kept as its own type)
+- cross-study insight pull
+- scoping review
+
+Ask which one (SKILL.md, Phase 0) and store it as `chosen_sig_type`.
+
+**Step 2: layout.** SIG layouts are not defined in this file yet. After the type is known, ask the user for the layout or a live example page of that type. Do not invent one. When a layout is agreed, add it here under its type.
 
 ---
 

@@ -1,7 +1,7 @@
 # Miro agent (EXP pattern only)
 
 Creates a branded MYOB experiment summary slide on the team's Miro board.
-Runs in parallel with the index agent after Phase 2 completes.
+Runs after Phase 2 completes.
 This is a shareable team artefact — design it to be read in 30 seconds.
 
 ---
@@ -90,7 +90,7 @@ This is a single-page experiment summary designed for async reading by the team.
 
 ---
 
-*Part of the MYOB AI Chat research programme · [Research & Experimentation Workspace](https://myobconfluence.atlassian.net/wiki/spaces/AC1/pages/11380195572)*
+*Part of the MYOB design research programme · [Research & Experimentation Workspace](https://myobconfluence.atlassian.net/wiki/spaces/AC1/pages/11380195572)*
 ```
 
 ---
@@ -126,7 +126,7 @@ After a successful creation, output:
 
 If creation fails, output:
 
-> Miro slide could not be created — [brief error reason]. The Confluence page and index are complete. You can retry the Miro slide by asking me to "create the Miro slide for [EXP ID]".
+> Miro slide could not be created — [brief error reason]. The Confluence page is complete. You can retry the Miro slide by asking me to "create the Miro slide for [EXP ID]".
 
 ---
 
